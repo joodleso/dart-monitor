@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DART AI 공시 알리미</title>
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --border: #e2e8f0;
+      --good: #dc2626;   /* 국내 주식 기준: 호재(빨강) */
+      --bad: #2563eb;    /* 국내 주식 기준: 악재(파랑) */
+      --neutral: #475569;
+      --check: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 80px;
+    }
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { font-size: 17px; font-weight: 700; }
+    .refresh-btn {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .container { max-width: 640px; margin: 0 auto; padding: 14px; }
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 6px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .corp { font-size: 15px; font-weight: 700; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      color: #fff;
+    }
+    .b-호재 { background: var(--good); }
+    .b-악재 { background: var(--bad); }
+    .b-중립 { background: var(--neutral); }
+    .b-확인필요 { background: var(--check); }
+    .report-title { font-size: 14px; font-weight: 600; color: #1e293b; margin-bottom: 8px; line-height: 1.4; }
+    .summary { font-size: 13.5px; color: #334155; line-height: 1.55; background: #f8fafc; padding: 10px; border-radius: 10px; margin-bottom: 10px; }
+    .card-bottom { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+    .link-btn { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+    /* 관심종목 탭 */
+    .form-box { display: grid; gap: 8px; margin-bottom: 14px; }
+    .form-box input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .primary-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .watch-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+    .toggle-btn {
+      border: none;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .toggle-ON { background: #dcfce7; color: #166534; }
+    .toggle-OFF { background: #e2e8f0; color: #475569; }
+
+    /* 하단 탭바 */
+    nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      height: 60px;
+    }
+    nav button {
+      flex: 1;
+      border: none;
+      background: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    nav button.active { color: var(--accent); }
+    .empty { text-align: center; padding: 40px 16px; color: var(--muted); font-size: 14px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📢 DART AI 공시 알리미</h1>
+    <button class="refresh-btn" onclick="loadData()">새로고침</button>
+  </header>
+
+  <div class="container">
+    <!-- 공시 피드 화면 -->
+    <section id="tab-feed">
+      <div class="filters">
+        <button class="chip active" onclick="setFilter('전체', this)">전체</button>
+        <button class="chip" onclick="setFilter('호재', this)">호재</button>
+        <button class="chip" onclick="setFilter('악재', this)">악재</button>
+        <button class="chip" onclick="setFilter('중립', this)">중립</button>
+        <button class="chip" onclick="setFilter('확인필요', this)">확인필요</button>
+      </div>
+      <div id="feed-list"><div class="empty">데이터를 불러오는 중...</div></div>
+    </section>
+
+    <!-- 관심종목 관리 화면 -->
+    <section id="tab-watch" class="hidden">
+      <div class="card">
+        <div class="form-box">
+          <input id="in-name" placeholder="기업명 (예: 삼성전자)" />
+          <input id="in-code" placeholder="고유번호 corp_code 8자리 (예: 00126380)" />
+          <input id="in-memo" placeholder="메모 (선택, 예: 내부자 거래 집중)" />
+          <button class="primary-btn" onclick="addCorp()">+ 관심종목 추가</button>
+        </div>
+      </div>
+      <div id="watch-list"><div class="empty">관심종목을 불러오는 중...</div></div>
+    </section>
+  </div>
+
+  <nav>
+    <button id="nav-feed" class="active" onclick="switchTab('feed')">📋 공시 피드</button>
+    <button id="nav-watch" onclick="switchTab('watch')">⭐ 관심종목</button>
+  </nav>
+
+  <script>
+    // 👇 여기에 배포한 Apps Script 웹 앱 URL(.../exec)을 붙여넣으세요!
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwuYs1oltH8HqRVaJZ1eF3qRAyLHy--ivRvJqEb6hIy6h1hXwIs0qUvcIrC2JqPUCV6/exec';
+
+    let state = { disclosures: [], watchlist: [], filter: '전체' };
+
+    async function loadData() {
+      if (API_URL.includes('여기에_웹_앱_URL')) {
+        document.getElementById('feed-list').innerHTML =
+          '<div class="empty">코드의 <b>API_URL</b>에 Apps Script 웹 앱 URL을 먼저 입력해 주세요.</div>';
+        return;
+      }
+      try {
+        const res = await fetch(`${API_URL}?action=list`);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || '조회 실패');
+        state.disclosures = json.disclosures || [];
+        state.watchlist = json.watchlist || [];
+        renderFeed();
+        renderWatchlist();
+      } catch (e) {
+        document.getElementById('feed-list').innerHTML =
+          `<div class="empty">불러오기 실패: ${e.message}</div>`;
+      }
+    }
+
+    function setFilter(val, el) {
+      state.filter = val;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      renderFeed();
+    }
+
+    function renderFeed() {
+      const box = document.getElementById('feed-list');
+      const items = state.filter === '전체'
+        ? state.disclosures
+        : state.disclosures.filter(d => d.sentiment === state.filter);
+
+      if (!items.length) {
+        box.innerHTML = '<div class="empty">조건에 맞는 공시가 없습니다.</div>';
+        return;
+      }
+
+      box.innerHTML = items.map(d => `
+        <div class="card">
+          <div class="card-top">
+            <span class="corp">${d.corpName}</span>
+            <span class="badge b-${d.sentiment}">${d.sentiment || '확인필요'}</span>
+          </div>
+          <div class="report-title">${d.reportNm}</div>
+          <div class="summary">${d.summary}</div>
+          <div class="card-bottom">
+            <span>${d.date}</span>
+            <a class="link-btn" href="${d.link}" target="_blank" rel="noopener">DART 원문 →</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderWatchlist() {
+      const box = document.getElementById('watch-list');
+      if (!state.watchlist.length) {
+        box.innerHTML = '<div class="empty">등록된 관심종목이 없습니다.</div>';
+        return;
+      }
+      box.innerHTML = state.watchlist.map(w => `
+        <div class="watch-item">
+          <div>
+            <div style="font-weight:700;font-size:15px;">${w.corpName}</div>
+            <div style="font-size:12px;color:#64748b;">${w.corpCode}${w.memo ? ' · ' + w.memo : ''}</div>
+          </div>
+          <button class="toggle-btn toggle-${w.status}" onclick="toggleCorp(${w.row}, '${w.status === 'ON' ? 'OFF' : 'ON'}')">
+            ${w.status}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function addCorp() {
+      const name = document.getElementById('in-name').value.trim();
+      const code = document.getElementById('in-code').value.trim();
+      const memo = document.getElementById('in-memo').value.trim();
+      if (!name || !code) return alert('기업명과 고유번호를 입력해 주세요.');
+
+      const url = `${API_URL}?action=addCorp&name=${encodeURIComponent(name)}&code=${encodeURIComponent(code)}&memo=${encodeURIComponent(memo)}`;
+      await fetch(url);
+      document.getElementById('in-name').value = '';
+      document.getElementById('in-code').value = '';
+      document.getElementById('in-memo').value = '';
+      loadData();
+    }
+
+    async function toggleCorp(row, status) {
+      await fetch(`${API_URL}?action=toggleCorp&row=${row}&status=${status}`);
+      loadData();
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tab-feed').classList.toggle('hidden', tab !== 'feed');
+      document.getElementById('tab-watch').classList.toggle('hidden', tab !== 'watch');
+      document.getElementById('nav-feed').classList.toggle('active', tab === 'feed');
+      document.getElementById('nav-watch').classList.toggle('active', tab === 'watch');
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
