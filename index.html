@@ -47,6 +47,20 @@
       cursor: pointer;
     }
     .container { max-width: 640px; margin: 0 auto; padding: 14px; }
+
+    /* 검색창 */
+    .search-box {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      background: var(--card);
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+
     .filters {
       display: flex;
       gap: 8px;
@@ -93,7 +107,33 @@
     .b-중립 { background: var(--neutral); }
     .b-확인필요 { background: var(--check); }
     .report-title { font-size: 14px; font-weight: 600; color: #1e293b; margin-bottom: 8px; line-height: 1.4; }
-    .summary { font-size: 13.5px; color: #334155; line-height: 1.55; background: #f8fafc; padding: 10px; border-radius: 10px; margin-bottom: 10px; }
+    .summary { font-size: 13.5px; color: #334155; line-height: 1.55; background: #f8fafc; padding: 10px; border-radius: 10px; margin-bottom: 10px; white-space: pre-line; }
+
+    /* 관련 뉴스 영역 */
+    .news-box {
+      background: #f1f5f9;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+    }
+    .news-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 5px;
+    }
+    .news-item {
+      display: block;
+      font-size: 12.5px;
+      color: #1e40af;
+      text-decoration: none;
+      line-height: 1.4;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+    .news-item:last-child { margin-bottom: 0; }
+    .news-item:hover { text-decoration: underline; }
+
     .card-bottom { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
     .link-btn { color: var(--accent); text-decoration: none; font-weight: 600; }
 
@@ -162,19 +202,20 @@
 </head>
 <body>
   <header>
-  <h1>📢 DART AI 공시 알리미</h1>
-  <div style="display:flex; gap:8px;">
-    <a href="https://t.me/MyStockRadar" target="_blank" rel="noopener"
-       style="background:#229ED9; color:#fff; text-decoration:none; padding:6px 12px; border-radius:8px; font-size:13px; font-weight:600;">
-      🔔 알림 받기
-    </a>
-    <button class="refresh-btn" onclick="loadData()">새로고침</button>
-  </div>
-</header>
+    <h1>📢 DART AI 공시 알리미</h1>
+    <div style="display:flex; gap:8px;">
+      <a href="https://t.me/MyStockRadar" target="_blank" rel="noopener"
+         style="background:#229ED9; color:#fff; text-decoration:none; padding:6px 12px; border-radius:8px; font-size:13px; font-weight:600;">
+        🔔 알림 받기
+      </a>
+      <button class="refresh-btn" onclick="loadData()">새로고침</button>
+    </div>
+  </header>
 
   <div class="container">
     <!-- 공시 피드 화면 -->
     <section id="tab-feed">
+      <input id="search-input" class="search-box" type="search" placeholder="🔍 기업명, 공시 제목, 요약 키워드 검색..." oninput="renderFeed()" />
       <div class="filters">
         <button class="chip active" onclick="setFilter('전체', this)">전체</button>
         <button class="chip" onclick="setFilter('호재', this)">호재</button>
@@ -190,7 +231,7 @@
       <div class="card">
         <div class="form-box">
           <input id="in-name" placeholder="기업명 (예: 삼성전자)" />
-          <input id="in-code" placeholder="고유번호 corp_code 8자리 (예: 00126380)" />
+          <input id="in-code" placeholder="고유번호 corp_code 8자리 (선택/자동입력)" />
           <input id="in-memo" placeholder="메모 (선택, 예: 내부자 거래 집중)" />
           <button class="primary-btn" onclick="addCorp()">+ 관심종목 추가</button>
         </div>
@@ -205,17 +246,20 @@
   </nav>
 
   <script>
-    // 👇 여기에 배포한 Apps Script 웹 앱 URL(.../exec)을 붙여넣으세요!
     const API_URL = 'https://script.google.com/macros/s/AKfycbwuYs1oltH8HqRVaJZ1eF3qRAyLHy--ivRvJqEb6hIy6h1hXwIs0qUvcIrC2JqPUCV6/exec';
 
     let state = { disclosures: [], watchlist: [], filter: '전체' };
 
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     async function loadData() {
-      if (API_URL.includes('여기에_웹_앱_URL')) {
-        document.getElementById('feed-list').innerHTML =
-          '<div class="empty">코드의 <b>API_URL</b>에 Apps Script 웹 앱 URL을 먼저 입력해 주세요.</div>';
-        return;
-      }
       try {
         const res = await fetch(`${API_URL}?action=list`);
         const json = await res.json();
@@ -226,7 +270,7 @@
         renderWatchlist();
       } catch (e) {
         document.getElementById('feed-list').innerHTML =
-          `<div class="empty">불러오기 실패: ${e.message}</div>`;
+          `<div class="empty">불러오기 실패: ${escapeHtml(e.message)}</div>`;
       }
     }
 
@@ -239,29 +283,47 @@
 
     function renderFeed() {
       const box = document.getElementById('feed-list');
-      const items = state.filter === '전체'
-        ? state.disclosures
-        : state.disclosures.filter(d => d.sentiment === state.filter);
+      const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+
+      const items = state.disclosures.filter(d => {
+        const matchSentiment = state.filter === '전체' || d.sentiment === state.filter;
+        const matchQuery = !query ||
+          (d.corpName || '').toLowerCase().includes(query) ||
+          (d.reportNm || '').toLowerCase().includes(query) ||
+          (d.summary || '').toLowerCase().includes(query);
+        return matchSentiment && matchQuery;
+      });
 
       if (!items.length) {
         box.innerHTML = '<div class="empty">조건에 맞는 공시가 없습니다.</div>';
         return;
       }
 
-      box.innerHTML = items.map(d => `
-        <div class="card">
-          <div class="card-top">
-            <span class="corp">${d.corpName}</span>
-            <span class="badge b-${d.sentiment}">${d.sentiment || '확인필요'}</span>
+      box.innerHTML = items.map(d => {
+        const newsArr = Array.isArray(d.news) ? d.news : [];
+        const newsHtml = newsArr.length > 0
+          ? `<div class="news-box">
+               <div class="news-label">📰 관련 뉴스</div>
+               ${newsArr.map(n => `<a class="news-item" href="${escapeHtml(n.link)}" target="_blank" rel="noopener">• ${escapeHtml(n.title)}</a>`).join('')}
+             </div>`
+          : '';
+
+        return `
+          <div class="card">
+            <div class="card-top">
+              <span class="corp">${escapeHtml(d.corpName)}</span>
+              <span class="badge b-${escapeHtml(d.sentiment || '확인필요')}">${escapeHtml(d.sentiment || '확인필요')}</span>
+            </div>
+            <div class="report-title">${escapeHtml(d.reportNm)}</div>
+            <div class="summary">${escapeHtml(d.summary)}</div>
+            ${newsHtml}
+            <div class="card-bottom">
+              <span>${escapeHtml(d.date)}</span>
+              <a class="link-btn" href="${escapeHtml(d.link)}" target="_blank" rel="noopener">DART 원문 →</a>
+            </div>
           </div>
-          <div class="report-title">${d.reportNm}</div>
-          <div class="summary">${d.summary}</div>
-          <div class="card-bottom">
-            <span>${d.date}</span>
-            <a class="link-btn" href="${d.link}" target="_blank" rel="noopener">DART 원문 →</a>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function renderWatchlist() {
@@ -273,11 +335,11 @@
       box.innerHTML = state.watchlist.map(w => `
         <div class="watch-item">
           <div>
-            <div style="font-weight:700;font-size:15px;">${w.corpName}</div>
-            <div style="font-size:12px;color:#64748b;">${w.corpCode}${w.memo ? ' · ' + w.memo : ''}</div>
+            <div style="font-weight:700;font-size:15px;">${escapeHtml(w.corpName)}</div>
+            <div style="font-size:12px;color:#64748b;">${escapeHtml(w.corpCode)}${w.memo ? ' · ' + escapeHtml(w.memo) : ''}</div>
           </div>
-          <button class="toggle-btn toggle-${w.status}" onclick="toggleCorp(${w.row}, '${w.status === 'ON' ? 'OFF' : 'ON'}')">
-            ${w.status}
+          <button class="toggle-btn toggle-${escapeHtml(w.status)}" onclick="toggleCorp(${w.row}, '${w.status === 'ON' ? 'OFF' : 'ON'}')">
+            ${escapeHtml(w.status)}
           </button>
         </div>
       `).join('');
@@ -287,10 +349,15 @@
       const name = document.getElementById('in-name').value.trim();
       const code = document.getElementById('in-code').value.trim();
       const memo = document.getElementById('in-memo').value.trim();
-      if (!name || !code) return alert('기업명과 고유번호를 입력해 주세요.');
+      if (!name) return alert('기업명을 입력해 주세요.');
 
       const url = `${API_URL}?action=addCorp&name=${encodeURIComponent(name)}&code=${encodeURIComponent(code)}&memo=${encodeURIComponent(memo)}`;
-      await fetch(url);
+      const res = await fetch(url);
+      const json = await res.json();
+      if (!json.ok) {
+        return alert(json.error || '관심종목 추가에 실패했습니다.');
+      }
+
       document.getElementById('in-name').value = '';
       document.getElementById('in-code').value = '';
       document.getElementById('in-memo').value = '';
