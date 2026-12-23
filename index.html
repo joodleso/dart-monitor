@@ -344,23 +344,33 @@
       `).join('');
     }
 
-    async function addCorp() {
+async function addCorp() {
       const name = document.getElementById('in-name').value.trim();
-      const code = document.getElementById('in-code').value.trim();
       const memo = document.getElementById('in-memo').value.trim();
       if (!name) return alert('기업명을 입력해 주세요.');
 
-      const url = `${API_URL}?action=addCorp&name=${encodeURIComponent(name)}&code=${encodeURIComponent(code)}&memo=${encodeURIComponent(memo)}`;
-      const res = await fetch(url);
-      const json = await res.json();
-      if (!json.ok) {
-        return alert(json.error || '관심종목 추가에 실패했습니다.');
-      }
+      const btn = document.querySelector('#tab-watch .primary-btn');
+      btn.disabled = true;
+      btn.textContent = '추가 중...';
 
-      document.getElementById('in-name').value = '';
-      document.getElementById('in-code').value = '';
-      document.getElementById('in-memo').value = '';
-      loadData();
+      try {
+        const url = `${API_URL}?action=addCorp&name=${encodeURIComponent(name)}&memo=${encodeURIComponent(memo)}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        if (!json.ok) {
+          return alert(json.error || '관심종목 추가에 실패했습니다.');
+        }
+
+        document.getElementById('in-name').value = '';
+        document.getElementById('in-memo').value = '';
+        alert(`${json.corpName} (${json.corpCode}) 추가 완료!`);
+        loadData();
+      } catch (e) {
+        alert('오류가 발생했습니다: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '+ 관심종목 추가';
+      }
     }
 
     async function toggleCorp(row, status) {
