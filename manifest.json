@@ -1,0 +1,15 @@
+{
+  "name": "MyStockRadar - 실시간 공시 알림",
+  "short_name": "공시레이더",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2910/2910311.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
