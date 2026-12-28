@@ -29,3 +29,14 @@
    * Gemini API를 연동해 딱딱한 공시 원문 대신 핵심 내용을 요약 제공
 4. **텔레그램 다중 채널 브로드캐스팅**
    * 개인 봇 대화방과 공개 채널(`@MyStockRadar`) 양쪽에 동시 발송 지원
+
+## 수정사항 261228  
+**관련 뉴스 검색 정확도 고도화**
+  - `analyzeWithGemini()`에서 공시 핵심 키워드(`newsKeywords`)를 함께 추출하도록 프롬프트 확장
+  - Google News RSS에 `intitle:"기업명"` + 핵심 키워드 + `when:2d` 조건을 적용해 시황성 기사 혼입 차단
+- **임원·주요주주 소유보고 상세 추출 보강 (`elestock.json`)**
+  - `document.xml` ZIP 응답 지연/누락(`014` 등)으로 본문이 비어 있던 문제를 해결하기 위해 OpenDART 공식 `elestock.json` API 연동(`fetchElestockDetail()`) 추가 → 직위, 소유주식수, 증감 내역, 지분율을 정확하게 요약하도록 개선
+- **원문 ZIP 파싱 및 디버깅 로그 강화**
+  - ZIP 내 다중 파일 존재 시 용량이 가장 큰 본문 XML을 선택하도록 개선
+  
+   
