@@ -21,7 +21,12 @@ messaging.onBackgroundMessage((payload) => {
     icon: 'https://cdn-icons-png.flaticon.com/512/2910/2910311.png',
     data: { url: payload.data?.link || './' }
   };
-  self.registration.showNotification(title, options);
+  self.registration.showNotification(notificationTitle, {
+  body: notificationBody,
+  icon: './icon.png',
+  badge: './icon.png',
+  data: { url: targetUrl }
+  });
 });
 
 // 푸시 알림을 클릭했을 때 DART 원문(또는 웹앱) 열기
