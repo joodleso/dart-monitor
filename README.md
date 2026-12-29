@@ -43,7 +43,7 @@
 - **PWA 앱 출시 및 브랜딩 적용**
   - GitHub Pages(프론트엔드), Google Apps Script(백엔드 API·스케줄러), Firebase(FCM 웹 푸시)를 연동한 웹 앱을 PWA 형태로 배포 및 모바일·PC 홈 화면 설치 지원
   - 커스텀테마 아이콘 제작 및 `manifest.json`, `index.html`, `firebase-messaging-sw.js` 반영
-- **공시시간(HH:mm, KST) 표시 추가**
+- **공시시간('HH:mm', KST) 표시 추가**
   - 시트 기록, 텔레그램 알림, FCM 웹 푸시, 웹 피드 UI 전반에 공시 날짜와 함께 공시 시각(`HH:mm`, KST 기준)을 표시
 - **모니터링 안정성 개선 (네트워크 예외 처리)**
   - OpenDART 일시적 접속 오류 발생 시 전체 루프가 중단되지 않고 다음 종목으로 넘어가도록 개선
