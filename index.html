@@ -459,7 +459,7 @@
         if (Notification.permission === 'granted') {
           new Notification(title, {
             body: body,
-            icon: 'https://cdn-icons-png.flaticon.com/512/2910/2910311.png'
+            icon: './icon.png'
           });
         }
       });
@@ -554,7 +554,7 @@
             <div class="summary">${escapeHtml(d.summary)}</div>
             ${newsHtml}
             <div class="card-bottom">
-              <span>${escapeHtml(d.date)}</span>
+              <span>${escapeHtml(d.date)}${d.time ? ' ' + escapeHtml(d.time) : ''}</span>
               <a class="link-btn" href="${escapeHtml(d.link)}" target="_blank" rel="noopener">DART 원문 →</a>
             </div>
           </div>
