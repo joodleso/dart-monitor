@@ -38,5 +38,19 @@
   - `document.xml` ZIP 응답 지연/누락(`014` 등)으로 본문이 비어 있던 문제를 해결하기 위해 OpenDART 공식 `elestock.json` API 연동(`fetchElestockDetail()`) 추가 → 직위, 소유주식수, 증감 내역, 지분율을 정확하게 요약하도록 개선
 - **원문 ZIP 파싱 및 디버깅 로그 강화**
   - ZIP 내 다중 파일 존재 시 용량이 가장 큰 본문 XML을 선택하도록 개선
+ 
+## 수정사항 261229 
+**PWA 앱 출시 및 브랜딩 적용**
+- GitHub Pages(프론트엔드 정적 호스팅), Google Apps Script(백엔드 API·스케줄러), Firebase(FCM 웹 푸시)를 연동한 웹 앱을 PWA 형태로 배포 및 모바일·PC 홈 화면 설치 지원
+- 커스텀테마 아이콘 제작 및 `manifest.json`, `index.html`, `firebase-messaging-sw.js` 반영
+**공시시간(`HH:mm`, KST) 표시 추가**
+- 시트 기록, 텔레그램 알림, FCM 웹 푸시, 웹 피드 UI 전반에 공시 날짜와 함께 공시 시각(`HH:mm`, KST 기준)을 표시
+**모니터링 안정성 개선 (네트워크 예외 처리)**
+  - OpenDART 일시적 접속 오류(`Address unavailable`) 발생 시 전체 루프가 중단되지 않고 다음 종목으로 넘어가도록 개선
+**기업 검색 정확도 고도화 (네이버 금융 자동완성 API 연동)**
+  - `doGet` 내 `searchCorp` 로직을 네이버 금융 자동완성 API(`ac.stock.naver.com`) 우선 호출 방식으로 변경해 증권사/KRX 기준 상장 약칭(`현대차`, `LS ELECTRIC` 등)으로 검색되도록 개선
+  - `기업목록` 시트의 종목코드 → DART 고유번호 매핑과 결합해 상장폐지 종목이 검색 결과에서 자동 제외되도록 처리
+**관심종목 UI 간소화**
+  - 관심종목 목록에서 중복감을 주던 `ON/OFF` 토글 버튼을 제거
   
    
