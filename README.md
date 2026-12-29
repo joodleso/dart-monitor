@@ -40,7 +40,7 @@
   - ZIP 내 다중 파일 존재 시 용량이 가장 큰 본문 XML을 선택하도록 개선
  
 ## 수정사항 261229 
-**PWA 앱 출시 및 브랜딩 적용**
+- **PWA 앱 출시 및 브랜딩 적용**
   - GitHub Pages(프론트엔드), Google Apps Script(백엔드 API·스케줄러), Firebase(FCM 웹 푸시)를 연동한 웹 앱을 PWA 형태로 배포 및 모바일·PC 홈 화면 설치 지원
   - 커스텀테마 아이콘 제작 및 `manifest.json`, `index.html`, `firebase-messaging-sw.js` 반영
 - **공시시간(`HH:mm`, KST) 표시 추가**
