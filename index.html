@@ -582,9 +582,6 @@
               <button class="sub-btn ${isSub ? 'active' : ''}" onclick='toggleMySub(${safeCode}, ${safeName})'>
                 ${isSub ? '🔔 푸시 ON' : '🔕 푸시 OFF'}
               </button>
-              <button class="toggle-btn toggle-${escapeHtml(w.status)}" onclick="toggleCorp(${w.row}, '${w.status === 'ON' ? 'OFF' : 'ON'}')">
-                ${escapeHtml(w.status)}
-              </button>
               <button class="delete-btn" onclick='deleteCorp(${w.row}, ${safeName})'>
                 삭제
               </button>
