@@ -11,10 +11,11 @@
 ---
 
 ## 🛠 기술 스택
-* **Backend / Automation:** Google Apps Script (`code.gs`)
-* **Database:** Google Sheets (`관심종목`, `공시내역` 시트)
-* **Frontend (Web App):** HTML / CSS / JavaScript (GitHub Pages 배포)
-* **External APIs:** OpenDART API, Gemini API, Telegram Bot API
+- **Backend / Automation:** Google Apps Script (`code.gs`, 1분 주기 트리거 및 API 서버)
+- **Database:** Google Sheets (`관심종목`, `공시내역`, `기업목록` 시트), Firebase Firestore
+- **Frontend (Web App / PWA):** HTML / CSS / JavaScript, PWA (`manifest.json`, Service Worker, GitHub Pages 배포)
+- **Push / Notification:** Firebase Cloud Messaging (FCM 웹 푸시), Telegram Bot API (개인 봇 & 공개 채널)
+- **External APIs / Data:** OpenDART API (`list.json`, `document.xml`, `elestock.json`), Gemini API, Google News RSS, 네이버 금융 자동완성 API (`ac.stock.naver.com`)
 
 ---
 
